@@ -8,6 +8,10 @@ Breadth-Gated Breakout, Rally Sleeve v2: a deterministic hourly paper-trading bo
 
 Honest local check: in a head-to-head on 11 overlapping 72-hour windows of the kit dev dataset (order-based simulator, fills at next open, 10 bps fee plus 5 bps slippage plus depth impact), this strategy averaged -165.1 USDC net PnL and beat an equal-slice buy-and-hold baseline (mean -284.9) in 8 of 11 windows, with worst drawdown 5.26% and about 29 trades per window. That is a loss on average in a falling dev sample, only less bad than buy-and-hold; it is not evidence of profit on the scored window.
 
+### Robustness check (33 windows)
+
+The same order-based simulator was rerun on 33 rolling 72-hour windows (start offsets stepped by 2 bars instead of 6) to check the result was not an artifact of window choice. This bot: mean PnL -178.4 USDC, median -160.5, best window +14.2, beat buy-and-hold 21/33, minimum 8 trades in any window, worst drawdown 5.73%. Buy-and-hold on the same windows averaged -260.6 with a -390.7 median. The denser pass is less flattering than the 11-window pass and the minimum trade count sits exactly on the guardrail in the quietest window, so the coverage trades matter; the median and the buy-and-hold comparison still favour this bot.
+
 ## Run it
 
 ```sh
@@ -15,6 +19,10 @@ python3 main.py
 ```
 
 The bot speaks the agent-fun/bars-replay/v1 protocol: it reads one JSON line at a time on stdin (hello, then batches, then done) and writes exactly one JSON reply per batch on stdout, using the vendored `vendor/makefun_bars.py` shim. Python 3 standard library only.
+
+## Limitations
+
+The parameters were selected on the kit dev dataset, so they can overfit that sample; the scored window is different data. The breadth gate can stay defensive through a sharp rally that starts from weak breadth, and the 12-bar rebalance cadence will miss fast reversals between rebalances. Coverage trades exist only to clear the minimum-trade guardrail and are expected to lose a little to fees. Nothing here places real orders or touches a wallet; it is paper trading inside the replay only.
 
 ---
 
